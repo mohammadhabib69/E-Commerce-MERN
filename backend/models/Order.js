@@ -17,8 +17,11 @@ const orderSchema = new mongoose.Schema({
     postalCode: { type: String, required: true },
     country: { type: String, required: true }
   },
+  paymentMethod: { type: String, enum: ['bkash', 'nagad', 'cod'], default: 'cod' },
   paymentId: { type: String },
-  status: { type: String, enum: ['Pending', 'Shipped', 'Delivered'], default: 'Pending' },
+  senderNumber: { type: String },
+  paymentStatus: { type: String, enum: ['Pending', 'Paid', 'Unpaid'], default: 'Pending' },
+  status: { type: String, enum: ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'], default: 'Pending' },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Order', orderSchema);

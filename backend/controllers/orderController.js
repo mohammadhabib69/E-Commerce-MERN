@@ -3,16 +3,34 @@ const sendEmail = require('../utils/sendEmail');
 
 const addOrderItems = async (req, res) => {
   try {
-    const { items, totalAmount, address, paymentId } = req.body;
+    const { items, totalAmount, address, paymentId, paymentMethod } = req.body;
     if (items && items.length === 0) {
       return res.status(400).json({ message: 'No order items' });
     } else {
+      // Set payment status based on method
+      let paymentStatus = 'Pending';
+      let orderStatus = 'Pending';
+
+      if (paymentMethod === 'cod') {
+        // Cash on Delivery: order confirmed, payment unpaid (collected at delivery)
+        paymentStatus = 'Unpaid';
+        orderStatus = 'Confirmed';
+      } else if (paymentMethod === 'bkash' || paymentMethod === 'nagad') {
+        // bKash/Nagad: payment pending until admin verifies manually
+        paymentStatus = 'Pending';
+        orderStatus = 'Pending';
+      }
+
       const order = new Order({
         userId: req.user._id,
         items,
         totalAmount,
         address,
-        paymentId
+        paymentId,
+        paymentMethod: paymentMethod || 'cod',
+        senderNumber: req.body.senderNumber || '',
+        paymentStatus,
+        status: orderStatus
       });
       const createdOrder = await order.save();
 

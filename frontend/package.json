@@ -1,7 +1,7 @@
 {
-  "name": "frontend",
-  "version": "0.1.0",
-  "author": "Shivansh Vasu",
+  "name": "shopnest",
+  "version": "1.0.0",
+  "author": "Mohammad Habib",
   "private": true,
   "dependencies": {
     "@reduxjs/toolkit": "^2.1.0",
