@@ -1,13 +1,16 @@
-// API Configuration for Production Deployment
-// লোকাল: proxy ব্যবহার করবে (package.json এ proxy সেট করা আছে)
-// Render এ আলাদা ডিপ্লয় করলে: process.env.REACT_APP_API_URL সেট করতে হবে
-
+// API Configuration - Support both proxy (dev) and production (separate domains)
 const API_BASE = process.env.REACT_APP_API_URL || '';
 
-async function apiRequest(endpoint, options = {}) {
-  const url = `${API_BASE}${endpoint}`;
-  const res = await fetch(url, options);
-  return res;
-}
+// Auto-prepend API_BASE to all /api/ requests
+// This way, no component needs to be changed!
+const originalFetch = window.fetch;
+window.fetch = function(input, init) {
+  if (typeof input === 'string' && input.startsWith('/api/')) {
+    input = `${API_BASE}${input}`;
+  } else if (input instanceof Request && input.url.startsWith('/api/')) {
+    input = new Request(`${API_BASE}${input.url}`, input);
+  }
+  return originalFetch.call(this, input, init);
+};
 
-export default apiRequest;
+export default API_BASE;
